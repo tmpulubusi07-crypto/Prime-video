@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f171e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Prime Stream" />
+  <title>prime video // Kea’s Stream</title>
+
+  <link id="appleIcon" rel="apple-touch-icon" href="" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <style>
+    :root {
+      --bg: #0f171e;
+      --bg-elev: #19242f;
+      --card: #1b2834;
+      --text: #f2f4f8;
+      --muted: #93a3b5;
+      --prime: #00a8e1;
+      --prime-2: #1ac6ff;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 64px; overflow-x: hidden; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(15, 23, 30, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 10px 16px;
+    }
+    .nav-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo { font-size: 1.2rem; font-weight: 900; letter-spacing: -0.03em; color: #fff; white-space: nowrap; }
+    .logo span { color: var(--prime); }
+
+    .nav-links { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted); font-size: 0.86rem; font-weight: 700;
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-btn.active { color: #fff; background: rgba(0, 168, 225, 0.18); box-shadow: inset 0 -2px 0 var(--prime); }
+
+    .search-box {
+      margin-left: auto; width: 100%; max-width: 300px;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; outline: none;
+    }
+    .search-box:focus { border-color: var(--prime); }
+
+    .hero {
+      position: relative; max-width: 1320px; margin: 14px auto 0; border-radius: 18px; overflow: hidden;
+      min-height: 315px; display: flex; align-items: flex-end; background: #14202b; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+    .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(0.7); transition: background-image 0.35s ease; }
+    .hero-grad {
+      position: relative; z-index: 2; width: 100%; padding: 36px 24px 26px;
+      background: linear-gradient(to top, #0f171e 10%, rgba(15, 23, 30, 0.65) 60%, transparent 100%);
+      display: flex; flex-direction: column; gap: 9px; max-width: 680px;
+    }
+    .prime-tag { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--prime-2); }
+    .hero h1 { font-size: clamp(1.55rem, 3.6vw, 2.5rem); font-weight: 900; line-height: 1.1; }
+    .hero p { font-size: 0.92rem; color: #d6dee8; line-height: 1.45; }
+    .hero-meta { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .btn-play { border: none; background: #fff; color: #0f171e; font-weight: 800; font-size: 0.88rem; padding: 11px 20px; border-radius: 10px; cursor: pointer; }
+    .btn-play:hover { background: var(--prime-2); color: #06131a; }
+    .btn-list { border: 1px solid rgba(255,255,255,0.28); background: rgba(25, 36, 47, 0.82); color: #fff; font-weight: 700; font-size: 0.88rem; padding: 11px 16px; border-radius: 10px; cursor: pointer; }
+    .hero-dots { position: absolute; right: 20px; bottom: 20px; z-index: 3; display: flex; gap: 7px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; border: none; background: rgba(255,255,255,0.35); cursor: pointer; }
+    .dot.active { background: var(--prime); width: 22px; border-radius: 999px; }
+
+    main { max-width: 1320px; margin: 22px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 26px; }
+    .row-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .row-head h2 { font-size: 1.08rem; font-weight: 800; }
+    .row-head span { font-size: 0.78rem; color: var(--prime-2); font-weight: 700; }
+
+    .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(175px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+    @media (min-width: 760px) { .rail { grid-auto-columns: minmax(225px, 1fr); gap: 14px; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-4px) scale(1.015); border-color: var(--prime); }
+    .poster { aspect-ratio: 16 / 10; background-size: cover; background-position: center; position: relative; }
+    .badge-prime {
+      position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 30, 0.88); color: var(--prime-2);
+      font-size: 0.64rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; letter-spacing: 0.04em;
+    }
+    .progress-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.2); }
+    .progress-fill { height: 100%; background: var(--prime); }
+    .card-body { padding: 9px 11px 11px; }
+    .card-title { font-size: 0.88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+
+    .player-modal {
+      position: fixed; inset: 0; background: rgba(6, 10, 14, 0.96); z-index: 60;
+      display: none; flex-direction: column; justify-content: center; align-items: center; padding: 18px; gap: 12px;
+    }
+    .player-modal.open { display: flex; }
+    .player-top { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .player-title { font-size: 1.05rem; font-weight: 800; }
+    .close-player { border: 1px solid var(--border); background: var(--bg-elev); color: #fff; padding: 7px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+    video { width: 100%; max-width: 980px; max-height: 62vh; border-radius: 14px; background: #000; }
+    .episodes { width: 100%; max-width: 980px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .ep-btn {
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .ep-btn.active { background: var(--prime); color: #06131a; border-color: var(--prime); }
+    .player-desc { width: 100%; max-width: 980px; font-size: 0.86rem; color: var(--muted); }
+    .stream-note { width: 100%; max-width: 980px; font-size: 0.78rem; color: var(--prime-2); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="logo">prime <span>video</span></div>
+      <nav class="nav-links" id="navTabs">
+        <button class="nav-btn active" data-filter="All" type="button">Home</button>
+        <button class="nav-btn" data-filter="Series" type="button">Series</button>
+        <button class="nav-btn" data-filter="Movies" type="button">Movies</button>
+        <button class="nav-btn" data-filter="Watchlist" type="button">Watchlist</button>
+      </nav>
+      <input class="search-box" id="searchInput" type="search" placeholder="Search shows & movies..." />
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-grad">
+      <div class="prime-tag">✓ prime • Streaming Catalog</div>
+      <h1 id="heroTitle">Fallout</h1>
+      <p id="heroDesc">Post-apocalyptic wasteland drama following vault dwellers and scavengers across the Mojave.</p>
+      <div class="hero-meta" id="heroMeta">2024–2026 • 2 Seasons • Series</div>
+      <div class="hero-actions">
+        <button class="btn-play" id="heroPlay" type="button">▶ Stream now</button>
+        <button class="btn-list" id="heroList" type="button">+ Watchlist</button>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <main id="rowsContainer"></main>
+
+  <div class="player-modal" id="playerModal">
+    <div class="player-top">
+      <div class="player-title" id="playerTitle">Now Streaming</div>
+      <button class="close-player" id="closePlayer" type="button">✕ Close</button>
+    </div>
+    <video id="videoEl" controls playsinline preload="metadata"></video>
+    <div class="episodes" id="episodesBar"></div>
+    <div class="player-desc" id="playerDesc"></div>
+    <div class="stream-note" id="streamNote"></div>
+  </div>
+
+  <script>
+    (function () {
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+      try {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#0f171e"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="68" font-weight="900" fill="#00a8e1" font-family="sans-serif">P</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        document.getElementById("appleIcon").href = iconUrl;
+        document.getElementById("favIcon").href = iconUrl;
+        const manifest = { name: "Prime Stream", short_name: "Prime Stream", start_url: ".", display: "standalone", background_color: "#0f171e", theme_color: "#0f171e", icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }] };
+        document.getElementById("manifestLink").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      } catch (_) {}
+
+      function poster(title, c1, c2, tag) {
+        const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><circle cx="530" cy="90" r="120" fill="rgba(255,255,255,0.08)"/><text x="36" y="68" fill="#1ac6ff" font-size="22" font-weight="800" font-family="sans-serif">${tag}</text><text x="36" y="346" fill="#ffffff" font-size="36" font-weight="900" font-family="sans-serif">${title.replace(/&/g, "&amp;")}</text></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+      }
+
+      // Open/public test streams (standalone HTML cannot legally stream DRM-protected Prime Video episodes)
+      const STREAMS = [
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+      ];
+
+      const SHOWS = [
+        { id: "fallout", title: "Fallout", type: "Series", year: "2024–2026", duration: "2 Seasons", badge: "STREAM", episodes: 8, desc: "Post-apocalyptic wasteland drama following vault dwellers and scavengers across the Mojave.", poster: poster("Fallout", "#172a3a", "#00a8e1", "PRIME ORIGINAL"), src: STREAMS[0] },
+        { id: "rings", title: "The Rings of Power", type: "Series", year: "2022–2026", duration: "3 Seasons", badge: "STREAM", episodes: 8, desc: "Second Age epic across Middle-earth with forging, alliances, and rising shadows.", poster: poster("Rings of Power", "#1a2238", "#4f7cac", "PRIME ORIGINAL"), src: STREAMS[1] },
+        { id: "maxton", title: "Maxton Hall", type: "Series", year: "2024–2026", duration: "3 Seasons", badge: "STREAM", episodes: 6, desc: "Rivals-to-lovers boarding school romance filled with secrets and prestige.", poster: poster("Maxton Hall", "#2d1633", "#c94b8c", "PRIME ORIGINAL"), src: STREAMS[2] },
+        { id: "boys", title: "The Boys", type: "Series", year: "2019–2026", duration: "5 Seasons", badge: "STREAM", episodes: 8, desc: "Dark satirical superhero series following a squad keeping corrupt supes in check.", poster: poster("The Boys", "#1c1f2b", "#d62828", "PRIME ORIGINAL"), src: STREAMS[0] },
+        { id: "reacher", title: "Reacher", type: "Series", year: "2022–2026", duration: "4 Seasons", badge: "STREAM", episodes: 8, desc: "Former military police investigator drifts into small-town conspiracies.", poster: poster("Reacher", "#12212e", "#2b6cb0", "PRIME ORIGINAL"), src: STREAMS[1] },
+        { id: "spidernoir", title: "Spider-Noir", type: "Series", year: "2026", duration: "Season 1", badge: "NEW", episodes: 6, desc: "Gritty 1930s detective noir with a masked vigilante edge.", poster: poster("Spider-Noir", "#14181f", "#4a5568", "PRIME ORIGINAL"), src: STREAMS[2] },
+        { id: "cross", title: "Cross", type: "Series", year: "2024–2026", duration: "2 Seasons", badge: "STREAM", episodes: 8, desc: "Forensic psychologist and detective Alex Cross hunts high-profile killers.", poster: poster("Cross", "#1f2430", "#00a8e1", "CRIME THRILLER"), src: STREAMS[0] },
+        { id: "summer", title: "The Summer I Turned Pretty", type: "Series", year: "2022–2025", duration: "3 Seasons", badge: "STREAM", episodes: 8, desc: "Beach-house summers, first heartbreaks, and lifelong friendships.", poster: poster("Summer I Turned Pretty", "#18364a", "#f4a261", "ROMANCE"), src: STREAMS[1] },
+        { id: "bag", title: "The Man with the Bag", type: "Movies", year: "2026", duration: "1h 54m", badge: "MOVIE", episodes: 1, desc: "A holiday heist comedy racing to recover a stolen magic bag.", poster: poster("The Man with the Bag", "#2b1218", "#e63946", "PRIME MOVIE"), src: STREAMS[2] },
+        { id: "lovehyp", title: "The Love Hypothesis", type: "Movies", year: "2026", duration: "1h 50m", badge: "MOVIE", episodes: 1, desc: "Fake dating in academia spirals into something unexpectedly real.", poster: poster("The Love Hypothesis", "#2b1829", "#ff70a6", "PRIME MOVIE"), src: STREAMS[0] },
+        { id: "wrecking", title: "The Wrecking Crew", type: "Movies", year: "2026", duration: "2h 01m", badge: "MOVIE", episodes: 1, desc: "Estranged half-brothers reunite to crack a conspiracy.", poster: poster("The Wrecking Crew", "#1e293b", "#38bdf8", "ACTION COMEDY"), src: STREAMS[1] }
+      ];
+
+      const LIST_KEY = "prime_stream_list_v1";
+      const PROG_KEY = "prime_stream_prog_v1";
+      let watchlist = JSON.parse(safeGet(LIST_KEY) || '["fallout","maxton","spidernoir"]');
+      let progress = JSON.parse(safeGet(PROG_KEY) || '{"fallout":0.45,"maxton":0.7}');
+      let filter = "All";
+      let query = "";
+      let heroIdx = 0;
+      let activeItem = null;
+
+      const rowsContainer = document.getElementById("rowsContainer");
+      const playerModal = document.getElementById("playerModal");
+      const videoEl = document.getElementById("videoEl");
+      const streamNote = document.getElementById("streamNote");
+
+      function renderHero() {
+        const featured = SHOWS.slice(0, 4);
+        const item = featured[heroIdx % featured.length];
+        document.getElementById("heroBg").style.backgroundImage = `url("${item.poster}")`;
+        document.getElementById("heroTitle").textContent = item.title;
+        document.getElementById("heroDesc").textContent = item.desc;
+        document.getElementById("heroMeta").textContent = `${item.year} • ${item.duration} • ${item.type}`;
+        const listBtn = document.getElementById("heroList");
+        listBtn.textContent = watchlist.includes(item.id) ? "✓ In Watchlist" : "+ Watchlist";
+        document.getElementById("heroPlay").onclick = () => openPlayer(item, 1);
+        listBtn.onclick = () => toggleList(item.id);
+
+        const dots = document.getElementById("heroDots");
+        dots.innerHTML = "";
+        featured.forEach((_, i) => {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.className = `dot ${i === heroIdx ? "active" : ""}`;
+          d.onclick = () => { heroIdx = i; renderHero(); };
+          dots.appendChild(d);
+        });
+      }
+
+      function toggleList(id) {
+        watchlist = watchlist.includes(id) ? watchlist.filter(x => x !== id) : [id, ...watchlist];
+        safeSet(LIST_KEY, JSON.stringify(watchlist));
+        renderHero();
+        renderRows();
+      }
+
+      function makeCard(item) {
+        const pct = Math.round((progress[item.id] || 0) * 100);
+        const el = document.createElement("div");
+        el.className = "card";
+        el.innerHTML = `
+          <div class="poster" style="background-image:url('${item.poster}')">
+            <span class="badge-prime">${item.badge}</span>
+            ${pct > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : ""}
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub"><span>${item.type}</span><span>${item.duration}</span></div>
+          </div>
+        `;
+        el.onclick = () => openPlayer(item, 1);
+        return el;
+      }
+
+      function makeRow(title, sub, items) {
+        if (!items.length) return null;
+        const sec = document.createElement("section");
+        sec.innerHTML = `<div class="row-head"><h2>${title}</h2><span>${sub}</span></div>`;
+        const rail = document.createElement("div");
+        rail.className = "rail";
+        items.forEach(i => rail.appendChild(makeCard(i)));
+        sec.appendChild(rail);
+        return sec;
+      }
+
+      function renderRows() {
+        rowsContainer.innerHTML = "";
+        const q = query.trim().toLowerCase();
+        let items = SHOWS;
+        if (filter === "Watchlist") items = items.filter(i => watchlist.includes(i.id));
+        else if (filter !== "All") items = items.filter(i => i.type === filter);
+        if (q) items = items.filter(i => i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+
+        if (filter === "All" && !q) {
+          [
+            makeRow("Continue watching", "Resume progress", SHOWS.filter(i => (progress[i.id] || 0) > 0)),
+            makeRow("Watchlist", "Saved shows", SHOWS.filter(i => watchlist.includes(i.id))),
+            makeRow("Prime Series", "Streaming catalog", SHOWS.filter(i => i.type === "Series")),
+            makeRow("Prime Movies", "Streaming catalog", SHOWS.filter(i => i.type === "Movies"))
+          ].forEach(s => s && rowsContainer.appendChild(s));
+        } else {
+          const sec = makeRow(filter === "All" ? "Search results" : filter, `${items.length} titles`, items);
+          rowsContainer.appendChild(sec || Object.assign(document.createElement("p"), { textContent: "No matching titles.", style: "color:var(--muted);padding:24px 0;" }));
+        }
+      }
+
+      function openPlayer(item, ep) {
+        activeItem = item;
+        document.getElementById("playerTitle").textContent = item.episodes > 1 ? `${item.title} — Ep ${ep}` : item.title;
+        document.getElementById("playerDesc").textContent = item.desc;
+        streamNote.textContent = "Streaming open sample feed (DRM-protected Prime Video episodes cannot be streamed directly in a standalone HTML file).";
+
+        const epBar = document.getElementById("episodesBar");
+        epBar.innerHTML = "";
+        if (item.episodes > 1) {
+          for (let i = 1; i <= item.episodes; i++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = `ep-btn ${i === ep ? "active" : ""}`;
+            b.textContent = `Ep ${i}`;
+            b.onclick = () => openPlayer(item, i);
+            epBar.appendChild(b);
+          }
+        }
+        videoEl.src = item.src;
+        playerModal.classList.add("open");
+        videoEl.play().catch(() => {
+          streamNote.textContent = "Stream paused or blocked by network/browser — tap Play on the video controls to retry.";
+        });
+      }
+
+      videoEl.addEventListener("error", () => {
+        streamNote.textContent = "Remote stream unavailable in this browser/network right now.";
+      });
+
+      videoEl.addEventListener("timeupdate", () => {
+        if (!activeItem || !isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+        progress[activeItem.id] = Math.min(1, videoEl.currentTime / videoEl.duration);
+        safeSet(PROG_KEY, JSON.stringify(progress));
+      });
+
+      document.getElementById("closePlayer").onclick = () => {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        playerModal.classList.remove("open");
+        renderRows();
+      };
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          filter = btn.dataset.filter;
+          renderRows();
+        };
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; renderRows(); });
+
+      setInterval(() => {
+        if (!playerModal.classList.contains("open")) { heroIdx = (heroIdx + 1) % 4; renderHero(); }
+      }, 6500);
+
+      renderHero();
+      renderRows();
+    })();
+  </script>
+</body>
+</html>
